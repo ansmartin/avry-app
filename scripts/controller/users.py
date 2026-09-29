@@ -10,22 +10,18 @@ class UsersController:
 
     # SELECT
 
-    def get_user(self, username:str) -> dict:
-        user_id = self.get_user_id(username)
-        if user_id is None:
-            return {}
-
-        user = {
-            'user_id' : user_id,
-            'username' : username
-        }
-        return user
-    
     def get_usernames(self) -> list:
         return self.db_users.get_usernames()
     
     def get_user_id(self, username:str) -> int|None:
         return self.db_users.get_user_id(username)
+
+    def get_user_dict(self, user_id:int, username:str, games:list) -> dict:
+        return {
+            'user_id' : user_id,
+            'username' : username,
+            'games' : games
+        }
 
 
     # INSERT

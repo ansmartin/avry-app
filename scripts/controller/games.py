@@ -69,18 +69,6 @@ class GamesController:
             used_cards
         )
         return game
-    
-    def get_game_with_user_and_name(self, user_id:int, gamename:str) -> GameSession:
-        if user_id is None or gamename is None:
-            return None
-        gamemode_id = self.db_gamemodes.get_gamemode_id(gamename)
-        if gamemode_id is None:
-            return None
-        game_id = self.get_game_id(user_id, gamemode_id)
-        if game_id is None:
-            return None
-        
-        return self.get_game(game_id)
 
     def get_simple_game_dict(self, game:GameSession):
         # convertir a diccionario

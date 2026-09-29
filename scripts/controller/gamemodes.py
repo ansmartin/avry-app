@@ -14,16 +14,6 @@ class GamemodesController:
             return {}
 
         return self.db_gamemodes.get_gamemode(gamemode_id)
-
-    def get_gamemode_wih_name(self, gamename:str) -> dict:
-        if gamename is None:
-            return {}
-        
-        gamemode_id = self.db_gamemodes.get_gamemode_id(gamename)
-        if gamemode_id is None:
-            return {}
-        
-        return self.get_gamemode(gamemode_id)
     
     def get_gamemode_id(self, gamename:str) -> int|None:
         return self.db_gamemodes.get_gamemode_id(gamename)

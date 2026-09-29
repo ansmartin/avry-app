@@ -70,31 +70,30 @@ def user(username):
 
     controller_users = UsersController(con, cur)
 
-    if request.method == 'GET':
-        user = controller_users.get_user(username)
-        if not user:
-            return StatusCode.not_found()
+    user_id = controller_users.get_user_id(username)
 
+    if request.method == 'GET':
+        if user_id is None:
+            return StatusCode.not_found()
+        
         controller_gamemodes = GamemodesController(con, cur)
 
-        # add gamenames
-        user_id = user.get('user_id')
-        user['games'] = controller_gamemodes.db_gamemodes.get_gamenames_of_user(user_id)
-        return user
+        gamenames = controller_gamemodes.db_gamemodes.get_gamenames_of_user(user_id)
+
+        return controller_users.get_user_dict(user_id, username, gamenames)
     
     elif request.method == 'POST':
-        user_id = controller_users.get_user_id(username)
         if user_id is not None:
             return StatusCode.duplicated()
             
         controller_users.insert_user(username)
 
         # return user
-        user = controller_users.get_user(username)
-        return user
+        user_id = controller_users.get_user_id(username)
+        gamenames = []
+        return controller_users.get_user_dict(user_id, username, gamenames)
     
     elif request.method == 'DELETE':
-        user_id = controller_users.get_user_id(username)
         if user_id is None:
             return StatusCode.not_found()
         
@@ -126,8 +125,9 @@ def gamemode(gamename):
 
     controller_gamemodes = GamemodesController(con, cur)
 
+    gamemode_id = controller_gamemodes.get_gamemode_id(gamename)
+
     if request.method == 'GET':
-        gamemode_id = controller_gamemodes.get_gamemode_id(gamename)
         if gamemode_id is None:
             return StatusCode.not_found()
         
@@ -135,7 +135,6 @@ def gamemode(gamename):
         return gamemode
     
     if request.method == 'POST':
-        gamemode_id = controller_gamemodes.get_gamemode_id(gamename)
         if gamemode_id is not None:
             return StatusCode.duplicated()
 
@@ -148,7 +147,6 @@ def gamemode(gamename):
         return gamemode
     
     elif request.method == 'DELETE':
-        gamemode_id = controller_gamemodes.get_gamemode_id(gamename)
         if gamemode_id is None:
             return StatusCode.not_found()
         
@@ -169,19 +167,18 @@ def game(username, gamename):
     con, cur = get_connection_and_cursor()
 
     controller_users = UsersController(con, cur)
-    
     user_id = controller_users.get_user_id(username)
     if user_id is None:
         return StatusCode.not_found()
 
     controller_games = GamesController(con, cur)
+    gamemode_id = controller_games.db_gamemodes.get_gamemode_id(gamename)
+    if gamemode_id is None:
+        return StatusCode.not_found()
+
+    game_id = controller_games.get_game_id(user_id, gamemode_id)
 
     if request.method == 'GET':
-        gamemode_id = controller_games.db_gamemodes.get_gamemode_id(gamename)
-        if gamemode_id is None:
-            return StatusCode.not_found()
-        
-        game_id = controller_games.get_game_id(user_id, gamemode_id)
         if game_id is None:
             return StatusCode.not_found()
         
@@ -191,11 +188,6 @@ def game(username, gamename):
         return game_dict
     
     if request.method == 'POST':
-        gamemode_id = controller_games.db_gamemodes.get_gamemode_id(gamename)
-        if gamemode_id is None:
-            return StatusCode.not_found()
-        
-        game_id = controller_games.get_game_id(user_id, gamemode_id)
         if game_id is not None:
             return StatusCode.duplicated()
         
@@ -208,11 +200,6 @@ def game(username, gamename):
         return game_dict
     
     elif request.method == 'DELETE':
-        gamemode_id = controller_games.db_gamemodes.get_gamemode_id(gamename)
-        if gamemode_id is None:
-            return StatusCode.not_found()
-        
-        game_id = controller_games.get_game_id(user_id, gamemode_id)
         if game_id is None:
             return StatusCode.not_found()
         
@@ -322,7 +309,7 @@ def use_card(username, gamename, card_tag):
             pokemons = request.form
             controller_gamecards.use_card_selectiva_final(game, pokemons)
 
-    return { 'success':True }
+    return StatusCode.ok()
 
 
 # POKEMON

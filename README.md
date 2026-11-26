@@ -30,13 +30,13 @@ Desarrollo de la parte del back-end con Python, gestión de la base de datos con
 
 ## Cómo iniciar la aplicación
 
-1. Crear entorno virtual (recomendado)
+1. Crear entorno virtual (opcional) (sólo crearlo una vez)
 
 	```
 	python -m venv venv
 	```
 
-2. Activar entorno virtual (recomendado)
+2. Activar entorno virtual (opcional)
 
 	```
 	.\venv\Scripts\activate
@@ -79,15 +79,30 @@ Gestión de partidas
 
 Endpoint:
 `
+/game/{gamename}
+`
+
+Métodos: 
+- 'GET': Obtener los parámetros de una partida.
+- 'POST': Crear partida con sus parámetros (por defecto o los que se establezcan).
+- 'DELETE': Eliminar partida.
+
+
+### - User/Game 
+Asociar cada usuario a una o varias partidas diferentes que hayan sido creadas anteriormente.
+
+Endpoint:
+`
 /user/{username}/game/{gamename}
 `
 
 Métodos: 
-- 'GET': Obtener partida.
-- 'POST': Crear partida.
-- 'DELETE': Eliminar partida.
+- 'GET': Obtiene los datos de la partida para un usuario.
+- 'POST': Asocia un usuario con una partida.
+- 'DELETE': Quita al usuario de la partida.
 
-Ejemplo de crear nueva partida con las opciones por defecto:
+
+Ejemplo de asociar una partida con un usuario:
 
 <img width="708" height="805" alt="Captura_game" src="https://github.com/user-attachments/assets/845bfa2f-571e-42dc-ba2d-9ed434d76e3d" />
 
